@@ -15,6 +15,8 @@ Once you have built a specialized skill and want to share it on AI Skill Noteboo
 
 ## Example: Email Helper Skill
 
+You can find the whole program : [Email Helper](https://github.com/WishTech-FR/ai-skill-notebook-release/tree/main/email-helper-example)
+
 Let’s use an email helper skill as an example. This skill can read and send emails for the user, and it needs the user’s login credentials to access the mailbox.
 
 > AI Skill Notebook uses a secure vault mechanism to store the user’s login and password in the system, so the AI does not directly read the raw credentials.
