@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "email-helper",
+  "version": "1.2.0",
+  "auth": {
+    "provider": "email",
+    "strategy": "account_ref_password"
+  },
+  "handler": {
+    "entry": "src/index.js"
+  },
+  "$defs": {
+    "imapConfig": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "default": 993
+        },
+        "secure": {
+          "type": "boolean",
+          "default": true
+        },
+        "username": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "mailbox": {
+          "type": "string",
+          "default": "INBOX"
+        }
+      }
+    },
+    "smtpConfig": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "default": 465
+        },
+        "secure": {
+          "type": "boolean",
+          "default": true
+        },
+        "username": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "actions": [
+    {
+      "name": "mail_list_messages",
+      "description": "List messages via IMAP with optional text query and time filter.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountRef": {
+            "type": "string",
+            "minLength": 3,
+            "default": "mail/main",
+            "description": "Optional stored credential reference. If omitted, you can pass credentials directly in imap."
+          },
+          "imap": {
+            "$ref": "#/$defs/imapConfig"
+          },
+          "query": {
+            "type": "string",
+            "default": ""
+          },
+          "queryMode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "imap_body",
+              "gmail_raw"
+            ],
+            "default": "auto"
+          },
+          "afterIso": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "beforeIso": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "includeBody": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mail_get_message",
+      "description": "Get a single message by IMAP UID and parse full body/attachments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountRef": {
+            "type": "string",
+            "minLength": 3,
+            "default": "mail/main",
+            "description": "Optional stored credential reference. If omitted, you can pass credentials directly in imap."
+          },
+          "imap": {
+            "$ref": "#/$defs/imapConfig"
+          },
+          "uid": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "uid"
+            ]
+          },
+          {
+            "required": [
+              "id"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "mail_mark_read",
+      "description": "Mark one or more messages as read via IMAP using message UIDs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountRef": {
+            "type": "string",
+            "minLength": 3,
+            "default": "mail/main",
+            "description": "Optional stored credential reference. If omitted, you can pass credentials directly in imap."
+          },
+          "imap": {
+            "$ref": "#/$defs/imapConfig"
+          },
+          "uid": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "uids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1
+          },
+          "id": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "uid"
+            ]
+          },
+          {
+            "required": [
+              "uids"
+            ]
+          },
+          {
+            "required": [
+              "id"
+            ]
+          },
+          {
+            "required": [
+              "ids"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "mail_send_email",
+      "description": "Send an email via SMTP.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountRef": {
+            "type": "string",
+            "minLength": 3,
+            "default": "mail/main",
+            "description": "Optional stored credential reference. If omitted, you can pass credentials directly in smtp."
+          },
+          "smtp": {
+            "$ref": "#/$defs/smtpConfig"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "cc": {
+            "type": "string"
+          },
+          "bcc": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "bodyText": {
+            "type": "string"
+          },
+          "bodyHtml": {
+            "type": "string"
+          },
+          "inReplyTo": {
+            "type": "string"
+          },
+          "references": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "subject"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "bodyText"
+            ]
+          },
+          {
+            "required": [
+              "bodyHtml"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
